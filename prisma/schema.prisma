@@ -1,0 +1,102 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model User {
+  id            String       @id @default(cuid())
+  walletAddress String       @unique @map("wallet_address")
+  nonce         String
+  createdAt     DateTime     @default(now()) @map("created_at")
+  updatedAt     DateTime     @updatedAt @map("updated_at")
+
+  swaps         Swap[]
+  positions     LpPosition[]
+
+  @@map("users")
+}
+
+model Token {
+  id        String   @id @default(cuid())
+  symbol    String   @unique
+  name      String
+  address   String   @unique
+  decimals  Int      @default(18)
+  price     Float    @default(0)
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  poolsAsToken0 Pool[]  @relation("Token0")
+  poolsAsToken1 Pool[]  @relation("Token1")
+  swapsFrom     Swap[]  @relation("FromToken")
+  swapsTo       Swap[]  @relation("ToToken")
+
+  @@map("tokens")
+}
+
+model Pool {
+  id        String   @id @default(cuid())
+  token0Id  String   @map("token0_id")
+  token1Id  String   @map("token1_id")
+  token0    Token    @relation("Token0", fields: [token0Id], references: [id])
+  token1    Token    @relation("Token1", fields: [token1Id], references: [id])
+  reserve0  Float    @default(0)
+  reserve1  Float    @default(0)
+  tvl       Float    @default(0)
+  volume24h Float    @default(0) @map("volume_24h")
+  apr       Float    @default(0)
+  encrypted Boolean  @default(true)
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  positions LpPosition[]
+
+  @@unique([token0Id, token1Id])
+  @@map("pools")
+}
+
+model Swap {
+  id          String     @id @default(cuid())
+  userId      String     @map("user_id")
+  user        User       @relation(fields: [userId], references: [id])
+  fromTokenId String     @map("from_token_id")
+  fromToken   Token      @relation("FromToken", fields: [fromTokenId], references: [id])
+  toTokenId   String     @map("to_token_id")
+  toToken     Token      @relation("ToToken", fields: [toTokenId], references: [id])
+  fromAmount  Float      @map("from_amount")
+  toAmount    Float      @map("to_amount")
+  rate        Float
+  slippage    Float      @default(0.5)
+  privacyFee  Float      @default(0.001) @map("privacy_fee")
+  status      SwapStatus @default(PENDING)
+  txHash      String?    @map("tx_hash")
+  createdAt   DateTime   @default(now()) @map("created_at")
+  updatedAt   DateTime   @updatedAt @map("updated_at")
+
+  @@map("swaps")
+}
+
+enum SwapStatus {
+  PENDING
+  PROVING
+  SUBMITTED
+  SETTLED
+  FAILED
+}
+
+model LpPosition {
+  id          String   @id @default(cuid())
+  userId      String   @map("user_id")
+  user        User     @relation(fields: [userId], references: [id])
+  poolId      String   @map("pool_id")
+  pool        Pool     @relation(fields: [poolId], references: [id])
+  shareAmount Float    @map("share_amount")
+  shareValue  Float    @map("share_value")
+  createdAt   DateTime @default(now()) @map("created_at")
+  updatedAt   DateTime @updatedAt @map("updated_at")
+
+  @@unique([userId, poolId])
+  @@map("lp_positions")
+}

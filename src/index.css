@@ -1,0 +1,189 @@
+@import "tailwindcss";
+
+@theme {
+  --font-heading: "Space Grotesk", sans-serif;
+  --font-body: "Inter", sans-serif;
+
+  /* Backgrounds */
+  --color-bg-base: #0A0A0A;
+  --color-bg-surface: #111111;
+  --color-bg-elevated: #1A1A1A;
+  --color-bg-overlay: #222222;
+
+  /* Grey scale */
+  --color-grey-900: #1C1C1C;
+  --color-grey-800: #2A2A2A;
+  --color-grey-700: #3A3A3A;
+  --color-grey-600: #4A4A4A;
+  --color-grey-500: #6B6B6B;
+  --color-grey-400: #8C8C8C;
+  --color-grey-300: #ADADAD;
+  --color-grey-200: #CECECE;
+  --color-grey-100: #EFEFEF;
+
+  /* Text */
+  --color-text-primary: #F5F5F5;
+  --color-text-secondary: #A0A0A0;
+  --color-text-muted: #5C5C5C;
+  --color-text-disabled: #3A3A3A;
+
+  /* Accents */
+  --color-accent-primary: #E5A50A;
+  --color-accent-light: #F5C542;
+  --color-accent-secondary: #E5A50A;
+  --color-accent-secondary-light: #F5C542;
+
+  /* Status */
+  --color-success: #22C55E;
+  --color-warning: #F59E0B;
+  --color-error: #EF4444;
+
+  /* Legacy aliases so existing Tailwind classes keep working */
+  --color-navy: #0A0A0A;
+  --color-navy-light: #111111;
+  --color-violet: #E5A50A;
+  --color-violet-light: #F5C542;
+  --color-cyan: #E5A50A;
+  --color-cyan-light: #F5C542;
+}
+
+:root {
+  /* Backgrounds */
+  --bg-base: #0A0A0A;
+  --bg-surface: #111111;
+  --bg-elevated: #1A1A1A;
+  --bg-overlay: #222222;
+
+  /* Greys */
+  --grey-900: #1C1C1C;
+  --grey-800: #2A2A2A;
+  --grey-700: #3A3A3A;
+  --grey-600: #4A4A4A;
+  --grey-500: #6B6B6B;
+  --grey-400: #8C8C8C;
+  --grey-300: #ADADAD;
+  --grey-200: #CECECE;
+  --grey-100: #EFEFEF;
+
+  /* Text */
+  --text-primary: #F5F5F5;
+  --text-secondary: #A0A0A0;
+  --text-muted: #5C5C5C;
+  --text-disabled: #3A3A3A;
+
+  /* Borders */
+  --border-subtle: rgba(255, 255, 255, 0.06);
+  --border-default: rgba(255, 255, 255, 0.10);
+  --border-strong: rgba(255, 255, 255, 0.18);
+
+  /* Glass effect helpers */
+  --glass-bg: rgba(255, 255, 255, 0.04);
+  --glass-border: rgba(255, 255, 255, 0.08);
+  --glass-blur: blur(12px);
+
+  /* Clay effect helpers */
+  --clay-shadow: 8px 8px 20px rgba(0,0,0,0.6), -4px -4px 12px rgba(255,255,255,0.04);
+  --clay-bg: #1C1C1C;
+
+  /* Accent */
+  --accent-primary: #E5A50A;
+  --accent-secondary: #E5A50A;
+  --accent-glow: rgba(229, 165, 10, 0.25);
+
+  /* Status */
+  --success: #22C55E;
+  --warning: #F59E0B;
+  --error: #EF4444;
+}
+
+@layer base {
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: rgba(229, 165, 10, 0.3) transparent;
+  }
+
+  *:focus-visible {
+    outline: 2px solid var(--accent-primary);
+    outline-offset: 2px;
+    border-radius: 4px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-glow-pulse,
+  .animate-shield-rotate,
+  .animate-float,
+  .animate-fade-in-up {
+    animation: none !important;
+  }
+
+  * {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
+}
+
+/* Glow animation for CTAs */
+@keyframes glow-pulse {
+  0%, 100% {
+    box-shadow: 0 0 20px var(--accent-glow), 0 0 40px rgba(229, 165, 10, 0.15);
+  }
+  50% {
+    box-shadow: 0 0 30px rgba(229, 165, 10, 0.5), 0 0 60px var(--accent-glow);
+  }
+}
+
+@keyframes shield-rotate {
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
+}
+
+@keyframes float {
+  0%, 100% { transform: translateY(0px); }
+  50% { transform: translateY(-10px); }
+}
+
+@keyframes fade-in-up {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-glow-pulse {
+  animation: glow-pulse 2s ease-in-out infinite;
+}
+
+.animate-shield-rotate {
+  animation: shield-rotate 8s linear infinite;
+}
+
+.animate-float {
+  animation: float 3s ease-in-out infinite;
+}
+
+.animate-fade-in-up {
+  animation: fade-in-up 0.6s ease-out forwards;
+}
+
+/* Claymorphism card — now driven by :root variables */
+.clay-card {
+  border-radius: 1.5rem;
+  background: var(--clay-bg);
+  box-shadow: var(--clay-shadow);
+  border: 1px solid var(--border-subtle);
+}
+
+/* Glass panel — now driven by :root variables */
+.glass-panel {
+  border-radius: 1.5rem;
+  background: var(--glass-bg);
+  backdrop-filter: var(--glass-blur);
+  -webkit-backdrop-filter: var(--glass-blur);
+  border: 1px solid var(--glass-border);
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.4);
+}
